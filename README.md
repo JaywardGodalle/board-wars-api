@@ -98,3 +98,17 @@ The temporary header is rejected with `NODE_ENV=production`.
 
 Import the collection in `postman/`, set its local URL and Hub key,
 and run it after migrations and seeders in a disposable database.
+
+## Week 11 · Sessions and joining
+
+A host creates a session with `POST /api/v1/sessions` and a body containing
+`question_set_id`. The server assigns its six-digit code. Anyone can read
+`GET /api/v1/sessions/:code` and `GET /api/v1/sessions/:code/players`.
+Only the session host or an administrator can transition a session to
+`playing` or `ended` with `PATCH /api/v1/sessions/:code`. At least two
+players are required to start.
+
+A seeded player joins with `POST /api/v1/sessions/:code/players` and a
+`nickname` of 2–20 characters. A new seat returns 201. A rejoin returns 200
+and preserves the seat, nickname, and score. A player seated in another
+running game receives 409 when trying to join a different session.
