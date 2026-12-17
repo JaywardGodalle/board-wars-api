@@ -92,10 +92,6 @@ Hosts may list their own sets and create, read, update, or delete them at
 can manage all sets. Create with `title` (3–80 characters) and a nonempty
 `description`. A set referenced by a session cannot be deleted.
 
-For local Week 11 checks, send the seeded school ID in `X-Demo-User`
-(host `20990001`, second host `20990005`, free player `20990006`).
-The temporary header is rejected with `NODE_ENV=production`.
-
 Import the collection in `postman/`, set its local URL and Hub key,
 and run it after migrations and seeders in a disposable database.
 
@@ -108,7 +104,28 @@ Only the session host or an administrator can transition a session to
 `playing` or `ended` with `PATCH /api/v1/sessions/:code`. At least two
 players are required to start.
 
-A seeded player joins with `POST /api/v1/sessions/:code/players` and a
+An authenticated player joins with `POST /api/v1/sessions/:code/players` and a
 `nickname` of 2–20 characters. A new seat returns 201. A rejoin returns 200
 and preserves the seat, nickname, and score. A player seated in another
 running game receives 409 when trying to join a different session.
+
+
+## Week 12 · Accounts and roles
+
+Set `JWT_SECRET` and `CORS_ORIGINS` in your local environment before starting the API.
+Register with `POST /api/v1/auth/register` using `school_id` in `0000-0000` format,
+`full_name`, `email`, and `password`. New registrations receive the PLAYER role.
+Login accepts `school_id` and `password` at `POST /api/v1/auth/login`.
+
+Send the returned token as `Authorization: Bearer <token>` on protected
+requests. `GET /api/v1/auth/me` returns the current account. Administrators
+can list accounts and change roles through `GET /api/v1/users` and
+`PATCH /api/v1/users/:id/role`. Application roles are checked against the
+current database record. Public Hub endpoints retain their existing contracts.
+
+### Demo accounts
+
+Run the seeders only on a local development or test database. The seeded
+school IDs `20990001` (host), `20990002`, `20990003`, `20990004`, `20990006`
+(players), `20990005` (second host), and `20990007` (admin) share the
+local demo password `BoardWarsLocal12`. These accounts are fixtures.
