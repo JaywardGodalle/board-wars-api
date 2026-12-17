@@ -1,11 +1,16 @@
 // Builds the Express app. Does NOT start listening - server.js does that.
+const morgan = require('morgan');
 const express = require('express');
 const routes = require('./routes');
 const notFound = require('./middlewares/not-found');
 const errorHandler = require('./middlewares/error-handler');
 
 const app = express();
+morgan.token('safe-path', (req) => req.path.replace(/[\r\n]/g, ''));
 
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan(':method :safe-path :status :response-time ms'));
+}
 app.use(express.json());
 
 // Hub Contract: every endpoint lives under /api/v1

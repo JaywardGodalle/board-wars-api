@@ -66,11 +66,11 @@ A player is finished when they reach the opposing edge of the 15 x 15 board. The
 
 ## Schema note
 
-The PDF's logical tables are hosts, question_sets, questions, choices, sessions, session_players, and answers. Week 10 Design Change Notice 01 requires reconciling hosts with a users table that has a role and enforcing the one-seat rule during the migration step. Migrations and seed data are not yet complete; do not claim them as finished.
+The PDF's logical tables are hosts, question_sets, questions, choices, sessions, session_players, and answers. Week 10 Design Change Notice 01 requires reconciling hosts with a users table that has a role and enforcing the one-seat rule during the migration step. Migrations and seed data are included in the repository.
 
 ## Tables
 
-Migration tables will be listed here once migrations are written.
+`users`, `question_sets`, `questions`, `choices`, `sessions`, `session_players`, and `answers`.
 
 ## Database scripts
 
@@ -84,3 +84,17 @@ Migration tables will be listed here once migrations are written.
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Week 11 · Question sets
+
+Hosts may list their own sets and create, read, update, or delete them at
+`/api/v1/question-sets` and `/api/v1/question-sets/:id`. Administrators
+can manage all sets. Create with `title` (3–80 characters) and a nonempty
+`description`. A set referenced by a session cannot be deleted.
+
+For local Week 11 checks, send the seeded school ID in `X-Demo-User`
+(host `20990001`, second host `20990005`, free player `20990006`).
+The temporary header is rejected with `NODE_ENV=production`.
+
+Import the collection in `postman/`, set its local URL and Hub key,
+and run it after migrations and seeders in a disposable database.

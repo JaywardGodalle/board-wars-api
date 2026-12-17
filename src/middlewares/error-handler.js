@@ -1,17 +1,23 @@
-// Last stop for any error thrown in a route. Four arguments = error handler.
-// The client gets clean JSON; the stack trace stays in the server log.
+const constraintMap = require('../errors/constraint-map');
+
 function errorHandler(err, req, res, next) {
-  console.error(err);
+  if (res.headersSent) return next(err);
 
-  const status = err.status || 500;
-  const isServerFault = status >= 500;
+  const constraint = err.original?.constraint ?? err.parent?.constraint;
+  if (constraint && Object.hasOwn(constraintMap, constraint)) {
+    return res.status(409).json({ error: constraintMap[constraint] });
+  }
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: { code: 'INVALID_JSON', message: 'The request body must be valid JSON.' } });
+  }
+  if (err.status >= 400 && err.status < 500) {
+    const { code = 'BAD_REQUEST', message, details } = err;
+    return res.status(err.status).json({ error: { code, message, ...(details && { details }) } });
+  }
 
-  res.status(status).json({
-    error: {
-      code: isServerFault ? 'INTERNAL_ERROR' : err.code || 'BAD_REQUEST',
-      message: isServerFault ? 'Something went wrong on the server.' : err.message,
-    },
-  });
+  // Avoid recording database parameters, headers, or request bodies.
+  console.error('Request failed:', err.name, err.original?.code ?? '');
+  return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on the server.' } });
 }
 
 module.exports = errorHandler;
