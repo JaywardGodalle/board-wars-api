@@ -610,6 +610,709 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Module 2 \u2014 Sessions and Joining",
+      "item": [
+        {
+          "name": "Create a session question set",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Week Eleven Session Set\", \"description\": \"Board Wars session run\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"activeSetId\", pm.response.json().question_set_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host creates session",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\": \"{{activeSetId}}\", \"code\": \"bad-input\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Server assigned a six-digit code\", () => pm.expect(pm.response.json().code).to.match(/^[1-9]\\d{5}$/));",
+                  "pm.collectionVariables.set(\"sessionCode\", pm.response.json().code);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host creates a second session",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\": \"{{activeSetId}}\", \"code\": \"bad-input\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Server assigned a six-digit code\", () => pm.expect(pm.response.json().code).to.match(/^[1-9]\\d{5}$/));",
+                  "pm.collectionVariables.set(\"otherCode\", pm.response.json().code);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot create session",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990006"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\": \"{{activeSetId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"FORBIDDEN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid reference fails validation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\": \"abc\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"VALIDATION_FAILED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing question set is 404",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\": 2147483647}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"QUESTION_SET_NOT_FOUND\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the session",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bad session code is 400",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sessions/000123",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"VALIDATION_FAILED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referenced question set cannot be deleted",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/question-sets/{{activeSetId}}",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990001"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"QUESTION_SET_IN_USE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join needs a seeded player",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"Seat\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"AUTH_REQUIRED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nickname too short",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990006"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"x\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"VALIDATION_FAILED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "New player joins",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990006"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"Free Seat\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"seatId\", pm.response.json().player_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A different player cannot take the nickname",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990002"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"Free Seat\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"NICKNAME_TAKEN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Second player joins",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990002"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"Second Seat\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Players list hides account identifiers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Two seats without account identifiers\", () => { const seats = pm.response.json(); pm.expect(seats).to.have.lengthOf(2); pm.expect(seats.every(s => !(\"user_id\" in s) && !(\"school_id\" in s))).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another host cannot start it",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990005"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"playing\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"FORBIDDEN\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host starts play",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"playing\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Same player rejoins during play",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990006"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"Ignore this name\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Preserved seat and nickname\", () => { const p = pm.response.json(); pm.expect(p.player_id).to.equal(pm.collectionVariables.get(\"seatId\")); pm.expect(p.nickname).to.equal(\"Free Seat\"); pm.expect(p.rejoined).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player in running game cannot join elsewhere",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{otherCode}}/players",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990006"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"Elsewhere\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"ALREADY_IN_GAME\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "New player cannot join a running game",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990003"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"Late Seat\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"SESSION_NOT_JOINABLE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host ends the session",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"ended\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ended game rejects a new seat",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "20990003"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"Late Seat\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Expected error code\", () => pm.expect(pm.response.json().error.code).to.equal(\"SESSION_ENDED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Closed session appears in Hub results",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/results",
+            "header": [
+              {
+                "key": "X-Hub-Key",
+                "value": "{{hubKey}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Closed game and its two players appear\", () => { const game = pm.response.json().results.find(g => g.session_code === pm.collectionVariables.get(\"sessionCode\")); pm.expect(game.players).to.have.lengthOf(2); pm.expect(game.players.every(p => p.completed === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
