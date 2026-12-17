@@ -5,8 +5,8 @@ const { sequelize } = require('../src/models');
 const env = require('../src/config/env');
 
 async function main() {
-  if (env.nodeEnv === 'production') {
-    throw new Error('db:reset is for development only.');
+  if (env.nodeEnv === 'production' || env.db.url) {
+    throw new Error('db:reset requires a development or test database selected through discrete DB settings.');
   }
   await sequelize.query('DROP SCHEMA public CASCADE');
   await sequelize.query('CREATE SCHEMA public');
