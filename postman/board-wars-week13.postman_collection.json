@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Board Wars Week 12",
+    "name": "Board Wars API — Week 13 M2",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -763,7 +763,7 @@
       ]
     },
     {
-      "name": "Module 1 \u2014 Question Sets",
+      "name": "Module 1 — Question Sets",
       "item": [
         {
           "name": "Host lists sets",
@@ -808,7 +808,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Empty list\", () => pm.expect(pm.response.json()).to.eql([]));"
+                  "pm.test(\"Empty list\", () => pm.expect(pm.response.json().data).to.eql([]));"
                 ]
               }
             }
@@ -1274,7 +1274,7 @@
       ]
     },
     {
-      "name": "Module 2 \u2014 Sessions and Joining",
+      "name": "Module 2 — Sessions and Joining",
       "item": [
         {
           "name": "Create a session question set",
@@ -1969,6 +1969,627 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"Closed game and its two players appear\", () => { const game = pm.response.json().results.find(g => g.session_code === pm.collectionVariables.get(\"sessionCode\")); pm.expect(game.players).to.have.lengthOf(2); pm.expect(game.players.every(p => p.completed === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Question bank",
+      "item": [
+        {
+          "name": "Create Board Wars set with a nested question",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Board Wars Geometry\", \"description\": \"Shapes quiz\", \"subject\": \"Mathematics\", \"grade_level\": \"Grade 7\", \"questions\": [{\"text\": \"How many sides does a square have?\", \"type\": \"multiple_choice\", \"choices\": [\"3\", \"4\", \"5\"], \"correct_index\": 1}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Nested question and grade returned\", () => { const x = pm.response.json(); pm.expect(x.questions).to.have.lengthOf(1); pm.expect(x.grade_level).to.eql(\"Grade 7\"); });",
+                  "pm.collectionVariables.set(\"bankId\", pm.response.json().question_set_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Page with an allowed sort",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets?page=2&limit=1&sort=title&order=desc",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Pagination envelope\", () => { const x = pm.response.json(); pm.expect(x.data).to.have.lengthOf(1); pm.expect(x.meta.page).to.eql(2); pm.expect(x.meta.limit).to.eql(1); pm.expect(x.meta.total).to.be.at.least(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by subject",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets?q=mathematics",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Case-insensitive subject search\", () => pm.expect(pm.response.json().data.map(x => x.title)).to.include(\"Board Wars Geometry\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty search",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets?q=xyzunmatched7843",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Empty page and total\", () => { const x = pm.response.json(); pm.expect(x.data).to.eql([]); pm.expect(x.meta.total).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unsupported sort",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets?sort=password_hash",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read with included questions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}?include=questions",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Question order and correct choice\", () => { const [q] = pm.response.json().questions; pm.expect(q.position).to.eql(1); pm.expect(q.choices[q.correct_index]).to.eql(\"4\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create another question",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/questions",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\": \"A triangle has three sides.\", \"type\": \"true_false\", \"choices\": [\"True\", \"False\"], \"correct_index\": 0}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"bankQuestionId\", pm.response.json().question_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject two correct choices",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/questions",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\": \"How many sides does a square have?\", \"type\": \"multiple_choice\", \"choices\": [\"3\", \"4\", \"5\"], \"correct_index\": [0, 1]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot add a question",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/questions",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aliceToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\": \"How many sides does a square have?\", \"type\": \"multiple_choice\", \"choices\": [\"3\", \"4\", \"5\"], \"correct_index\": 1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another host cannot list nested questions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/questions",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{secondHostToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List questions in server-assigned order",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/questions",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Questions are in order\", () => pm.expect(pm.response.json().map(q => q.position)).to.eql([1, 2]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit question timer",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/questions/{{bankQuestionId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"time_limit_sec\": 30}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Updated timer and preserved choices\", () => { const q = pm.response.json(); pm.expect(q.time_limit_sec).to.eql(30); pm.expect(q.choices).to.eql([\"True\", \"False\"]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete unused question",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/questions/{{bankQuestionId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload PNG cover",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/cover",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/cover.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Server renamed the image\", () => pm.expect(pm.response.json().cover).to.match(/^\\/uploads\\/covers\\/set-\\d+-[a-f0-9-]+\\.png$/));",
+                  "pm.collectionVariables.set(\"bankCover\", pm.response.json().cover);",
+                  "pm.collectionVariables.set(\"bankOrigin\", pm.variables.get(\"baseUrl\").replace(/\\/api\\/v1\\/?$/, \"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the public cover",
+          "request": {
+            "method": "GET",
+            "url": "{{bankOrigin}}{{bankCover}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Served as PNG\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/png\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject wrong file type",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/cover",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/not-a-picture.txt"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject image over 1 MB",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/cover",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/oversize-cover.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 413\", () => pm.response.to.have.status(413));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a session that uses the set",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\": \"{{bankId}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referenced set rejects edits",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Changed title\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referenced set rejects question insertion",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/questions",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\": \"How many sides does a square have?\", \"type\": \"multiple_choice\", \"choices\": [\"3\", \"4\", \"5\"], \"correct_index\": 1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referenced set rejects cover replacement",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/question-sets/{{bankId}}/cover",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/cover.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
                 ]
               }
             }
