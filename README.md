@@ -192,3 +192,17 @@ The Board Wars leaderboard ranks pawn finish time, then more correct answers
 and fewer wrong answers. Equal results share a rank. The Hub ranks completed
 players by score using its separate contract. For Hub reporting, a player
 completes the match by reaching their goal or answering every question on time.
+
+## Week 14 · Server preparation
+
+Set `CORS_ORIGINS` to a comma-separated list of browser origins. Board Wars
+enables security headers via Helmet and serves public covers across origins.
+
+For a local production rehearsal, create an empty disposable PostgreSQL
+database and set `NODE_ENV=production`, `DATABASE_URL`, `HUB_API_KEY`,
+`JWT_SECRET`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD`.
+Set `DB_SSL=true` when the PostgreSQL connection requires TLS.
+Run `npm run start:render` and check `GET /api/v1/health` and
+`POST /api/v1/auth/login` with the configured administrator. Startup migrates
+the database and creates that administrator once. Demo seeders are for local
+development and tests. The Blueprint prepares deployment configuration.
