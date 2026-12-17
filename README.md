@@ -158,3 +158,37 @@ For a local rehearsal, run the Week 13 collection in order with the
 seeded accounts, or run its login folder followed by **Question bank**. Start
 Newman at the repository root so it resolves the cover paths, or select the
 files under `postman/fixtures` in Postman's form-data editor.
+
+## Week 13 · M3 Board Wars gameplay
+
+Run `npm run db:migrate`, then run the Week 13 Postman collection against an
+isolated database. Run the login folder before **Play a whole game** if you run
+just that folder.
+
+| Request under `/api/v1` | Behavior |
+| --- | --- |
+| `PATCH /sessions/:code` | The host sends `status: "playing"` to start round 1, `current_position` to advance by exactly one, or `status: "ended"` to close. At least two players and one question are required to start. |
+| `GET /sessions/:code/question` or `GET /sessions/:code/questions/current` | A seated player gets the simultaneous question, choice IDs and indices, and server timestamps. The answer key is private. |
+| `POST /sessions/:code/answers` | Submit `question_id` plus exactly one of `choice_id` or zero-based `choice_index`. The server sets points and timing. Duplicate answers return 409. |
+| `GET /sessions/:code/state` | A seated player gets their own team, position, counters and legal directions, plus anonymous occupied board cells. |
+| `POST /sessions/:code/moves` | Send `direction`: `up`, `down`, `left`, `right`, `up_left`, `up_right`, `down_left`, or `down_right`. One legal adjacent move spends the round's grant. |
+| `GET /sessions/:code/leaderboard?limit=10` | A seated player, session host, or admin can read final ranks and teams once the game ends. |
+| `GET /results?since=<ISO timestamp>` | The Hub key grants access to finished games and their completion records. |
+
+Teams are randomized and balanced at the start. Team A starts on row 1 and
+aims for row 15. Team B starts on row 15 and aims for row 1. Pawns occupy
+one cell each. An illegal move preserves a grant while an alternative exists.
+Advancing to the next question clears any unused grants. A pawn that reaches
+its goal is finished and stays on its tile. A team with 15 finished pawns wins
+automatically. The host can close a smaller practice match.
+
+Correct, timely answers earn `round(base × (1 − elapsed / (2 × limit)))`, where
+base is the question's points and elapsed and limit use the same units. A wrong
+answer or one received after the limit earns zero and grants no movement.
+Only the first answer per seat and question is recorded. The API serializes
+round, answer and movement writes within each session.
+
+The Board Wars leaderboard ranks pawn finish time, then more correct answers
+and fewer wrong answers. Equal results share a rank. The Hub ranks completed
+players by score using its separate contract. For Hub reporting, a player
+completes the match by reaching their goal or answering every question on time.
