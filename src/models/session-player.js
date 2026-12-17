@@ -4,5 +4,12 @@ module.exports = (sequelize, t) => sequelize.define('SessionPlayer', {
   user_id: t.INTEGER,
   nickname: t.STRING,
   score: { type: t.INTEGER, defaultValue: 0 },
+  team: t.STRING,
+  row_position: t.INTEGER,
+  column_position: t.INTEGER,
+  correct_answers: { type: t.INTEGER, defaultValue: 0 },
+  wrong_answers: { type: t.INTEGER, defaultValue: 0 },
+  movement_available: { type: t.BOOLEAN, defaultValue: false },
+  finished_at: t.DATE,
   completed: { type: t.BOOLEAN, defaultValue: false },
 }, { tableName: 'session_players', underscored: true });

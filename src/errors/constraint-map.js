@@ -1,4 +1,6 @@
 module.exports = {
+  answers_player_question_unique: { code: 'ANSWER_ALREADY_SUBMITTED', message: 'This question already has an answer.' },
+  session_players_board_tile_unique: { code: 'ILLEGAL_MOVE', message: 'That tile is occupied.' },
   users_email_key: { code: 'EMAIL_TAKEN', message: 'This email is already registered.' },
   users_school_id_normalized_unique: { code: 'SCHOOL_ID_TAKEN', message: 'This school ID is already registered.' },
   session_players_session_nickname_unique: {

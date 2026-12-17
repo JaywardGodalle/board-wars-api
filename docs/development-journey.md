@@ -18,3 +18,11 @@ Section: BSCS 3-2
 - Design decision: use the Board Wars zero-based correct choice index at the API boundary and persist correctness on the choice rows. Freeze sets when the first session references them.
 - Evidence: local Postman run passed 151 assertions across 89 requests on disposable PostgreSQL. Add the M2 pull request link and Actions result after pushing.
 - Student notes: add actual work dates, time, individual contributions, reflections, and AI-use disclosure.
+
+## M3 · Gameplay
+
+- Goal: run simultaneous timed rounds with hidden teams, scored answers, pawn movement, and final results.
+- Changes: add the server question clock, transactional answer and move handling, secret team assignments, board state, final rankings, and a two-player Postman rehearsal.
+- Design decisions: keep Week 12 account authentication for joining. Balance teams and assign pawns when the host starts. Keep the designed current-question route and add the module's shorter alias. Accept the design's choice index and the module's choice ID. Keep the final-only leaderboard and distinguish a Board Wars pawn finish from a completed quiz for the Hub.
+- Student notes: add the M3 pull request link, actual work dates, time, individual contributions, reflections, and AI-use disclosure.
+- Evidence: local Week 13 checks found two completed players in the Postman game. The collection passed 202 assertions across 117 requests.

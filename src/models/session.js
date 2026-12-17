@@ -6,4 +6,7 @@ module.exports = (sequelize, t) => sequelize.define('Session', {
   status: t.STRING,
   started_at: t.DATE,
   ended_at: t.DATE,
+  current_position: t.INTEGER,
+  question_started_at: t.DATE,
+  winner_team: t.STRING,
 }, { tableName: 'sessions', underscored: true });

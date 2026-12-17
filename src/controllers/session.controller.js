@@ -1,5 +1,6 @@
 const { matchedData } = require('express-validator');
 const sessions = require('../services/session.service');
+const gameplay = require('../services/gameplay.service');
 const players = require('../services/player.service');
 const { sessionJson, playerJson } = require('../views/session');
 
@@ -13,8 +14,8 @@ module.exports = {
     res.json(sessionJson(await sessions.find(code)));
   },
   async change(req, res) {
-    const { code, status } = matchedData(req);
-    res.json(sessionJson(await sessions.change(code, status, req.user)));
+    const { code, ...change } = matchedData(req);
+    res.json(sessionJson(await sessions.change(code, change, req.user)));
   },
   async join(req, res) {
     const { code, nickname } = matchedData(req);
@@ -22,6 +23,26 @@ module.exports = {
     res.status(created ? 201 : 200).json({
       ...playerJson(player), rejoined: !created, session: sessionJson(session),
     });
+  },
+  async currentQuestion(req, res) {
+    const { code } = matchedData(req);
+    res.json(await gameplay.currentQuestion(code, req.user));
+  },
+  async answer(req, res) {
+    const { code, ...answer } = matchedData(req);
+    res.status(201).json(await gameplay.answer(code, req.user, answer));
+  },
+  async move(req, res) {
+    const { code, direction } = matchedData(req);
+    res.status(201).json(await gameplay.move(code, req.user, direction));
+  },
+  async state(req, res) {
+    const { code } = matchedData(req);
+    res.json(await gameplay.state(code, req.user));
+  },
+  async leaderboard(req, res) {
+    const { code, limit } = matchedData(req);
+    res.json(await gameplay.leaderboard(code, req.user, limit));
   },
   async listPlayers(req, res) {
     const { code } = matchedData(req);
