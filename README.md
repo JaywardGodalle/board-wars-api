@@ -206,3 +206,16 @@ Run `npm run start:render` and check `GET /api/v1/health` and
 `POST /api/v1/auth/login` with the configured administrator. Startup migrates
 the database and creates that administrator once. Demo seeders are for local
 development and tests. The Blueprint prepares deployment configuration.
+
+### How to run the tests
+
+1. Set the local PostgreSQL connection fields in `.env`, including a base
+   `DB_NAME`. Keep `DATABASE_URL` unset for tests.
+2. Run `npm ci`, then `npm test` or `npm run test:coverage`. Jest creates
+   `<DB_NAME>_test` when needed and rebuilds its public schema before each
+   run. The test account needs permission to create the database or own an
+   existing database with that name.
+3. To run the official Week 14 scorecard, use a disposable development
+   database and set `CHECK_WEEK=14` before running `npm run check`. The
+   scorecard rebuilds that development database for the API checks and uses
+   its separate test database for Jest.

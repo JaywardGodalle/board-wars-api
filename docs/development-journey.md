@@ -26,3 +26,11 @@ Section: BSCS 3-2
 - Design decisions: keep Week 12 account authentication for joining. Balance teams and assign pawns when the host starts. Keep the designed current-question route and add the module's shorter alias. Accept the design's choice index and the module's choice ID. Keep the final-only leaderboard and distinguish a Board Wars pawn finish from a completed quiz for the Hub.
 - Student notes: add the M3 pull request link, actual work dates, time, individual contributions, reflections, and AI-use disclosure.
 - Evidence: local Week 13 checks found two completed players in the Postman game. The collection passed 202 assertions across 117 requests.
+
+## M4 · Server preparation and automated tests
+
+- Goal: prepare production startup and verify the API with isolated tests.
+- Changes: add Helmet and a CORS allow-list, PostgreSQL URL support, the kit Blueprint with Board Wars names, and migration-first administrator bootstrap. Add Jest and Supertest coverage for accounts, question sets, gameplay, and the Hub contract.
+- Design decision: production startup never loads demo accounts. Jest refuses a database URL and rebuilds only the named test database. Browser CORS and Hub API authorization are separate checks.
+- Student notes: add the two M4 pull request links, actual work dates and hours, individual contributions, reflections, and AI-use disclosure.
+- Evidence: the local production rehearsal passed health, admin login, CORS, Helmet and restart. The Week 14 scorecard passed sections I–L, with 202 Postman assertions and 28 Jest tests at 83.31% line coverage. Its full Git-history check requires the GitHub clone.

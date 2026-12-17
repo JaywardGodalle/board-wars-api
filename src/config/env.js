@@ -31,6 +31,12 @@ function port(key, value) {
 const corsOrigins = process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean);
 if (corsOrigins.length === 0) throw new Error('CORS_ORIGINS needs at least one origin.');
 
+const baseName = process.env.DB_NAME;
+if (nodeEnv === 'test' && !/^[a-zA-Z_][a-zA-Z0-9_]{0,57}$/.test(baseName)) {
+  throw new Error('In test mode DB_NAME must be a database identifier of 1 to 58 characters.');
+}
+const databaseName = nodeEnv === 'test' ? `${baseName}_test` : baseName;
+
 module.exports = {
   nodeEnv,
   port: port('PORT', process.env.PORT || '3001'),
@@ -46,7 +52,7 @@ module.exports = {
     ssl: process.env.DB_SSL === 'true',
     host: process.env.DB_HOST,
     port: databaseUrl ? undefined : port('DB_PORT', process.env.DB_PORT),
-    name: process.env.DB_NAME,
+    name: databaseName,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },
