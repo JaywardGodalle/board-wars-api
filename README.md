@@ -129,3 +129,32 @@ Run the seeders only on a local development or test database. The seeded
 school IDs `20990001` (host), `20990002`, `20990003`, `20990004`, `20990006`
 (players), `20990005` (second host), and `20990007` (admin) share the
 local demo password `BoardWarsLocal12`. These accounts are fixtures.
+
+## Week 13 · M2 question bank
+
+Run `npm run db:migrate` before using the question bank. All endpoints below
+are under `/api/v1`.
+
+| Request | Behavior |
+| --- | --- |
+| `GET /question-sets?page=1&limit=10&q=math&sort=title&order=asc` | Returns `{ data, meta }` with page, limit, total and pages. The search matches title, description and subject. |
+| `POST /question-sets` | Creates a set with title and description. Board Wars sets can include subject, grade_level and an array of questions. |
+| `GET /question-sets/:id?include=questions` | Returns the set, questions and choices together to the owner. |
+| `GET /question-sets/:id/questions` | Lists the owner's questions in server-assigned order. |
+| `POST /question-sets/:id/questions` | Adds a question and choices in one transaction. |
+| `PATCH /question-sets/:id/questions/:questionId` | Edits the question. Include correct_index when replacing choices. |
+| `DELETE /question-sets/:id/questions/:questionId` | Removes the question and its choices. |
+| `PUT /question-sets/:id/cover` | Accepts one PNG or JPEG up to 1 MiB in the multipart field `cover`. Returns the set with its server-generated cover URL. |
+
+Question requests use `text`, `type` (`multiple_choice` or `true_false`),
+`choices` (an ordered array of two to four strings, exactly two for true/false),
+and the single zero-based integer `correct_index`. Optional `time_limit_sec`
+accepts 5 through 60 and defaults to 20. Optional `points` defaults to 1.
+The server assigns positions from the stored order. Correct answers appear
+only in owner-only content responses. A session referencing the set freezes
+the set fields, questions and cover, and subsequent writes return 409.
+
+For a local rehearsal, run the Week 13 collection in order with the
+seeded accounts, or run its login folder followed by **Question bank**. Start
+Newman at the repository root so it resolves the cover paths, or select the
+files under `postman/fixtures` in Postman's form-data editor.
