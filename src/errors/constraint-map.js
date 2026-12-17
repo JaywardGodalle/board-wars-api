@@ -1,4 +1,6 @@
 module.exports = {
+  users_email_key: { code: 'EMAIL_TAKEN', message: 'This email is already registered.' },
+  users_school_id_normalized_unique: { code: 'SCHOOL_ID_TAKEN', message: 'This school ID is already registered.' },
   session_players_session_nickname_unique: {
     code: 'NICKNAME_TAKEN',
     message: 'This nickname is in use in this session.',
